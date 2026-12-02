@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 
 type HeadMistressPage = {
@@ -216,7 +217,7 @@ export default function HeadMistressPublicPage() {
               {page.image_url ? (
                 <img
                   key={page.image_url}
-                  src={page.image_url ?? ""}
+                  src={resolveStorageUrl(page.image_url)}
                   alt={page.person_name ?? officialDefaults.person_name ?? ""}
                   className="absolute inset-0 block h-full w-full object-cover object-center"
                   style={{

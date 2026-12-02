@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 const NOTICE_BUCKET = "apex-notices";
 
@@ -217,12 +218,14 @@ export default function NoticesAdminPage() {
     setError("");
 
     try {
+      const uploadTarget = isImage ? await compressImage(file) : file;
+
       const extension = isImage
-        ? file.name.split(".").pop()?.toLowerCase() || "jpg"
+        ? uploadTarget.name.split(".").pop()?.toLowerCase() || "jpg"
         : "pdf";
 
       const cleanName =
-        file.name
+        uploadTarget.name
           .replace(/\.[^/.]+$/, "")
           .replace(/[^a-zA-Z0-9-_]/g, "-")
           .toLowerCase()
@@ -233,10 +236,10 @@ export default function NoticesAdminPage() {
 
       const { error: uploadError } = await supabase.storage
         .from(NOTICE_BUCKET)
-        .upload(path, file, {
+        .upload(path, uploadTarget, {
           upsert: false,
           cacheControl: "31536000",
-          contentType: isImage ? file.type : "application/pdf",
+          contentType: isImage ? uploadTarget.type : "application/pdf",
         });
 
       if (uploadError) throw uploadError;

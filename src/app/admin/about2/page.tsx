@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type AboutContent = {
   id?: string;
@@ -751,8 +752,9 @@ export default function AdminAboutPage() {
     }
 
     try {
+      const compressedFile = await compressImage(file);
       const extension =
-        file.name
+        compressedFile.name
           .split(".")
           .pop()
           ?.toLowerCase() ||
@@ -766,11 +768,12 @@ export default function AdminAboutPage() {
           .from("about")
           .upload(
             fileName,
-            file,
+            compressedFile,
             {
+              cacheControl: "31536000",
               upsert: true,
               contentType:
-                file.type,
+                compressedFile.type,
             }
           );
 

@@ -18,6 +18,7 @@ import {
 } from "@/lib/supabase/site-settings";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -196,10 +197,10 @@ export default function Footer() {
               >
                 {/* SAME BLACK LOGO AS HEADER */}
                 <img
-                  src={
+                  src={resolveStorageUrl(
                     siteSettings.logo_url ||
                     "/images/logo.png"
-                  }
+                  )}
                   alt={`${siteSettings.school_name} logo`}
                   width={64}
                   height={64}

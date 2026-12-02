@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type AdmissionNotice = {
   id: string;
@@ -177,18 +178,21 @@ export default function AdminAdmissionNoticePage() {
   }
 
   async function uploadFile(file: File, folder: "images" | "pdf") {
+    const uploadTarget =
+      folder === "images" ? await compressImage(file) : file;
+
     const extension =
-      file.name.split(".").pop()?.toLowerCase() ||
+      uploadTarget.name.split(".").pop()?.toLowerCase() ||
       (folder === "pdf" ? "pdf" : "bin");
 
     const path = `${folder}/${crypto.randomUUID()}.${extension}`;
 
     const { error } = await supabase.storage
       .from(BUCKET)
-      .upload(path, file, {
+      .upload(path, uploadTarget, {
         upsert: false,
         cacheControl: "31536000",
-        contentType: file.type,
+        contentType: uploadTarget.type,
       });
 
     if (error) {

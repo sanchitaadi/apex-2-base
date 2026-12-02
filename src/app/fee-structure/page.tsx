@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type FeeDocument = {
   id: string;
@@ -69,7 +70,7 @@ export default function FeeStructurePage() {
   }
 
   function getDocumentUrl(document: FeeDocument) {
-    return (
+    return resolveStorageUrl(
       document.document_url?.trim() ||
       document.external_url?.trim() ||
       ""
@@ -413,10 +414,11 @@ function FeeDocumentCard({
   document: FeeDocument;
   featured?: boolean;
 }) {
-  const url =
+  const url = resolveStorageUrl(
     document.document_url?.trim() ||
     document.external_url?.trim() ||
-    "";
+    ""
+  );
 
   return (
     <article

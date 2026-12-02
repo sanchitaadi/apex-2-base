@@ -16,6 +16,17 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
+function resolveSupabaseOriginUrl(rawUrl: string): string {
+  const configured = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
+  if (!configured) return rawUrl;
+  const marker = "/storage/v1/object/public/";
+  const idx = rawUrl.indexOf(marker);
+  if (idx !== -1) {
+    return `${configured}${rawUrl.substring(idx)}`;
+  }
+  return rawUrl;
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
@@ -27,10 +38,9 @@ export async function GET(
       .replace(/\.pdf$/i, "")
       .toLowerCase();
 
-    // Get mandatory disclosure documents
     const { data, error } = await supabase
       .from("mandatory_public_disclosures")
-      .select("id, description, document_url, is_active")
+      .select("id, description, document_url, storage_url, is_active")
       .eq("is_active", true);
 
     if (error) {
@@ -46,22 +56,21 @@ export async function GET(
       return generatedSlug === cleanSlug;
     });
 
-    if (!document?.document_url) {
+    const sourceUrl = document?.storage_url || document?.document_url;
+    if (!sourceUrl) {
       return new Response("Document not found", {
         status: 404,
       });
     }
 
-    // Fetch the actual PDF from Supabase Storage
-    const pdfResponse = await fetch(document.document_url, {
-      next: { revalidate: 604800 },
-    });
+    const fetchUrl = resolveSupabaseOriginUrl(sourceUrl);
+    const pdfResponse = await fetch(fetchUrl);
 
     if (!pdfResponse.ok) {
       console.error(
         "Supabase PDF fetch failed:",
         pdfResponse.status,
-        document.document_url
+        fetchUrl
       );
 
       return new Response("Unable to load document", {
@@ -69,15 +78,22 @@ export async function GET(
       });
     }
 
-    const pdfBuffer = await pdfResponse.arrayBuffer();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": "inline",
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+      "CDN-Cache-Control": "public, max-age=31536000",
+      "Vercel-CDN-Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff",
+    };
+    const contentLength = pdfResponse.headers.get("content-length");
+    if (contentLength) {
+      headers["Content-Length"] = contentLength;
+    }
 
-    return new Response(pdfBuffer, {
+    return new Response(pdfResponse.body, {
       status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": "inline",
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
+      headers,
     });
   } catch (error) {
     console.error("Document route error:", error);

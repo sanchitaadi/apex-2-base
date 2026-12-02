@@ -6,6 +6,7 @@
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type ResultBanner = {
   id: string;
@@ -198,8 +199,9 @@ export default async function CBSEResultsPage() {
                       <div className="overflow-hidden rounded-[1.75rem] bg-black">
 
                         <img
-                          src={banner.image_url}
+                          src={resolveStorageUrl(banner.image_url)}
                           alt={banner.title}
+                          loading="lazy"
                           className="
                             block
                             h-auto

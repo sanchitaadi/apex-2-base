@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AcademicsSettings = {
   section_label: string;
@@ -914,9 +915,10 @@ senior_secondary_image_url: cleanValue(
                     >
                       {stage.image_url && (
                         <img
-                          src={
+                          src={resolveStorageUrl(
                             stage.image_url
-                          }
+                          )}
+                          loading="lazy"
                           alt={
                             stage.title
                           }
@@ -1122,7 +1124,8 @@ senior_secondary_image_url: cleanValue(
               >
                {settings.senior_secondary_image_url ? (
   <img
-    src={settings.senior_secondary_image_url}
+    src={resolveStorageUrl(settings.senior_secondary_image_url)}
+    loading="lazy"
     alt={settings.senior_secondary_label}
     className="
       absolute
@@ -1251,9 +1254,10 @@ senior_secondary_image_url: cleanValue(
                         >
                           {stream.image_url && (
                             <img
-                              src={
+                              src={resolveStorageUrl(
                                 stream.image_url
-                              }
+                              )}
+                              loading="lazy"
                               alt={
                                 stream.title
                               }

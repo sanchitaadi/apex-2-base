@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type AcademicCoordinator = {
   id: string;
@@ -299,8 +300,9 @@ export default function AcademicCoordinatorsAdminPage() {
       */
 
       if (file) {
+        const compressedFile = await compressImage(file);
         const safeName =
-          file.name
+          compressedFile.name
             .replace(
               /[^a-zA-Z0-9._-]/g,
               "-"
@@ -320,9 +322,10 @@ export default function AcademicCoordinatorsAdminPage() {
           .from(BUCKET)
           .upload(
             uploadedPath,
-            file,
+            compressedFile,
             {
               cacheControl: "31536000",
+              contentType: compressedFile.type,
               upsert: false,
             }
           );

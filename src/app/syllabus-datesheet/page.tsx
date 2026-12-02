@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AcademicDocument = {
   id: string;
@@ -28,9 +29,10 @@ function ResourceCard({
 }: {
   document: AcademicDocument;
 }) {
-  const url =
+  const url = resolveStorageUrl(
     document.document_url ||
-    document.external_url;
+    document.external_url
+  );
 
   return (
     <a

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { resolveStorageUrl } from "@/lib/storage-url";
+
 type Section = {
   id: string;
   type: string;
@@ -97,7 +99,7 @@ function CMSSection({
         {section.image_url && (
           <div className="absolute inset-0">
             <img
-              src={section.image_url}
+              src={resolveStorageUrl(section.image_url)}
               alt=""
               className="h-full w-full object-cover"
             />
@@ -166,8 +168,9 @@ function CMSSection({
 
           {section.image_url && (
             <img
-              src={section.image_url}
+              src={resolveStorageUrl(section.image_url)}
               alt={section.title || ""}
+              loading="lazy"
               className="mx-auto mt-8 max-h-[600px] w-full rounded-3xl object-cover shadow-lg"
             />
           )}
@@ -245,8 +248,9 @@ function CMSSection({
 
         {section.image_url && (
           <img
-            src={section.image_url}
+            src={resolveStorageUrl(section.image_url)}
             alt={section.title || ""}
+            loading="lazy"
             className="mx-auto mt-8 max-h-[500px] rounded-3xl object-cover shadow-lg"
           />
         )}

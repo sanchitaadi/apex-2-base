@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type ManagerPage = {
   id?: string;
@@ -244,7 +245,7 @@ export default async function ManagerVPAdminPage() {
 
               {manager.image_url ? (
                 <img
-                  src={manager.image_url}
+                  src={resolveStorageUrl(manager.image_url)}
                   alt={personName}
                   className="absolute inset-0 h-full w-full object-cover object-center"
                 />

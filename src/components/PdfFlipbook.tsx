@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type PdfFlipbookProps = {
   pdfUrl: string;
@@ -120,7 +121,7 @@ export default function PdfFlipbook({
         pdfjs.GlobalWorkerOptions.workerSrc =
           `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
 
-        const response = await fetch(pdfUrl);
+        const response = await fetch(resolveStorageUrl(pdfUrl));
 
         if (!response.ok) {
           throw new Error(
@@ -332,7 +333,7 @@ export default function PdfFlipbook({
     const anchor =
       document.createElement("a");
 
-    anchor.href = pdfUrl;
+    anchor.href = resolveStorageUrl(pdfUrl);
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
     anchor.download = "";

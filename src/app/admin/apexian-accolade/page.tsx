@@ -292,6 +292,7 @@ export default function AdminApexianAccoladePage() {
           file,
           {
             upsert: false,
+            cacheControl: "31536000",
             contentType:
               "application/pdf",
           }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Save, Upload, ExternalLink } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type ManagerPage = {
   id?: string;
@@ -221,7 +222,7 @@ export default function AdminManagerVPAdminPage() {
   const uploadImage = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
+    let file = event.target.files?.[0];
 
     if (!file) return;
 
@@ -239,6 +240,7 @@ export default function AdminManagerVPAdminPage() {
     setMessage("");
 
     try {
+      file = await compressImage(file);
       const extension =
         file.name.split(".").pop()?.toLowerCase() || "jpg";
 

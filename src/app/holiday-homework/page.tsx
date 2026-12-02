@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type HomeworkDocument = {
   id: string;
@@ -98,10 +99,11 @@ export default async function HolidayHomeworkPage() {
         ) : (
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {documents.map((document, index) => {
-              const url =
+              const url = resolveStorageUrl(
                 document.document_url ||
                 document.external_url ||
-                "";
+                ""
+              );
 
               return (
                 <article

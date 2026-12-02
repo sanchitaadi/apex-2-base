@@ -13,6 +13,7 @@ import {
 import { motion } from "framer-motion";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type Facility = {
   id: string;
@@ -281,9 +282,10 @@ export default function Campus() {
 
                 {heroFacility.image_url ? (
                   <img
-                    src={
+                    src={resolveStorageUrl(
                       heroFacility.image_url
-                    }
+                    )}
+                    loading="lazy"
                     alt={
                       heroFacility.title
                     }
@@ -383,9 +385,10 @@ export default function Campus() {
 
                     {facility.image_url ? (
                       <img
-                        src={
+                        src={resolveStorageUrl(
                           facility.image_url
-                        }
+                        )}
+                        loading="lazy"
                         alt={
                           facility.title
                         }

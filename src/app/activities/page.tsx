@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type Activity = {
   id: string;
@@ -379,8 +380,9 @@ function ActivityCard({
         <div className="relative aspect-[16/10] overflow-hidden bg-[#102a56]/8">
           {activity.image_url ? (
             <img
-              src={activity.image_url}
+              src={resolveStorageUrl(activity.image_url)}
               alt={activity.title}
+              loading="lazy"
               className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
             />
           ) : (
@@ -471,7 +473,7 @@ function ActivityModal({
           <div className="min-h-[320px] bg-[#102a56] lg:min-h-[600px]">
             {activity.image_url ? (
               <img
-                src={activity.image_url}
+                src={resolveStorageUrl(activity.image_url)}
                 alt={activity.title}
                 className="h-full min-h-[320px] w-full object-cover lg:min-h-[600px]"
               />
@@ -507,7 +509,7 @@ function ActivityModal({
             <div className="mt-auto pt-10">
               {activity.document_url && (
                 <a
-                  href={activity.document_url}
+                  href={resolveStorageUrl(activity.document_url)}
                   target="_blank"
                   rel="noreferrer"
                   className="mb-3 flex items-center justify-center gap-2 rounded-full bg-[#102a56] px-5 py-3 text-sm font-semibold text-[#f5f0e6] transition hover:bg-[#193c78]"

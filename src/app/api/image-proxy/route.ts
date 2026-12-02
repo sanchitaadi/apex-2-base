@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(request: NextRequest) {
   const url = request.nextUrl.searchParams.get("url");
 
@@ -21,11 +19,10 @@ export async function GET(request: NextRequest) {
     const response = await fetch(imageUrl.toString(), {
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/154 Safari/537.36",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebWebKit/537.36 Chrome/154 Safari/537.36",
         Referer: "https://apexpublicschool.in/",
         Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
       },
-      next: { revalidate: 31536000 },
     });
 
     if (!response.ok) {
@@ -34,20 +31,20 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const buffer = await response.arrayBuffer();
+    const contentLength = response.headers.get("content-length");
+    const headers: Record<string, string> = {
+      "Content-Type": response.headers.get("content-type") || "image/jpeg",
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+      "CDN-Cache-Control": "public, max-age=31536000",
+      "Vercel-CDN-Cache-Control": "public, max-age=31536000",
+    };
+    if (contentLength) {
+      headers["Content-Length"] = contentLength;
+    }
 
-    return new NextResponse(buffer, {
+    return new NextResponse(response.body, {
       status: 200,
-      headers: {
-        "Content-Type":
-          response.headers.get("content-type") || "image/jpeg",
-        "Cache-Control":
-          "public, max-age=31536000, immutable",
-        "CDN-Cache-Control":
-          "public, max-age=31536000",
-        "Vercel-CDN-Cache-Control":
-          "public, max-age=31536000",
-      },
+      headers,
     });
   } catch (error) {
     console.error("Image proxy error:", error);

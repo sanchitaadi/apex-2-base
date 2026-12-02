@@ -170,6 +170,7 @@ export default function AdminFeeStructurePage() {
       .from(BUCKET)
       .upload(path, file, {
         upsert: false,
+        cacheControl: "31536000",
         contentType: "application/pdf",
       });
 

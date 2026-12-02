@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type Requirement = string;
 
@@ -280,10 +281,9 @@ export default async function AdmissionCriteriaPage() {
 
                                 {hasUrl ? (
                                   <a
-                                    href={
-                                      document.url ||
-                                      "#"
-                                    }
+                                    href={resolveStorageUrl(
+                                      document.url
+                                    ) || "#"}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#102A56] text-white"

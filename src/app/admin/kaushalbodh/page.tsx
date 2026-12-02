@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type GalleryImage = {
   url: string;
@@ -168,16 +169,18 @@ export default function AdminKaushalBodhPage() {
     setUploadingCover(true);
 
     try {
+      const uploadTarget = await compressImage(file);
       const extension =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
+        uploadTarget.name.split(".").pop()?.toLowerCase() || "jpg";
 
       const path = `kaushal-bodh/covers/${Date.now()}-${crypto.randomUUID()}.${extension}`;
 
       const { error } = await supabase.storage
         .from(BUCKET)
-        .upload(path, file, {
+        .upload(path, uploadTarget, {
           cacheControl: "31536000",
           upsert: false,
+          contentType: uploadTarget.type,
         });
 
       if (error) throw error;
@@ -218,16 +221,18 @@ export default function AdminKaushalBodhPage() {
       const uploaded: GalleryImage[] = [];
 
       for (const file of selectedFiles) {
+        const uploadTarget = await compressImage(file);
         const extension =
-          file.name.split(".").pop()?.toLowerCase() || "jpg";
+          uploadTarget.name.split(".").pop()?.toLowerCase() || "jpg";
 
         const path = `kaushal-bodh/gallery/${Date.now()}-${crypto.randomUUID()}.${extension}`;
 
         const { error } = await supabase.storage
           .from(BUCKET)
-          .upload(path, file, {
+          .upload(path, uploadTarget, {
             cacheControl: "31536000",
             upsert: false,
+            contentType: uploadTarget.type,
           });
 
         if (error) {

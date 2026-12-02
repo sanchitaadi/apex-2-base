@@ -81,11 +81,31 @@ export function ThemeProvider({
 }) {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
 
-  async function loadTheme() {
+  async function loadTheme(forceFresh = false) {
     try {
-      const response = await fetch(`/api/theme?t=${Date.now()}`, {
-        cache: "no-store",
-      });
+      if (!forceFresh && typeof window !== "undefined") {
+        const cached = sessionStorage.getItem("apex_cms_theme_v1");
+        if (cached) {
+          try {
+            const parsed = JSON.parse(cached);
+            if (parsed?.theme && Date.now() - parsed.ts < 5 * 60 * 1000) {
+              setTheme({
+                ...DEFAULT_THEME,
+                ...parsed.theme,
+              });
+              return;
+            }
+          } catch {
+            // ignore corrupted session cache
+          }
+        }
+      }
+
+      const url = forceFresh ? `/api/theme?t=${Date.now()}` : "/api/theme";
+      const response = await fetch(
+        url,
+        forceFresh ? { cache: "no-store" } : undefined
+      );
 
       if (!response.ok) {
         console.error("Theme API returned:", response.status);
@@ -99,6 +119,16 @@ export function ThemeProvider({
           ...DEFAULT_THEME,
           ...result.theme,
         });
+        if (typeof window !== "undefined") {
+          try {
+            sessionStorage.setItem(
+              "apex_cms_theme_v1",
+              JSON.stringify({ theme: result.theme, ts: Date.now() })
+            );
+          } catch {
+            // ignore storage quota error
+          }
+        }
       }
     } catch (error) {
       console.error("Failed to load website theme:", error);
@@ -109,10 +139,10 @@ export function ThemeProvider({
    * Load theme when website starts
    */
   useEffect(() => {
-    loadTheme();
+    loadTheme(false);
 
     const handleThemeUpdate = () => {
-      loadTheme();
+      loadTheme(true);
     };
 
     window.addEventListener(

@@ -383,15 +383,17 @@ export default function GalleryAdminPage() {
         i < files.length;
         i++
       ) {
-        const file = files[i];
+        const rawFile = files[i];
 
         if (
-          !file.type.startsWith(
+          !rawFile.type.startsWith(
             "image/"
           )
         ) {
           continue;
         }
+
+        const file = await compressImage(rawFile);
 
         const extension =
           file.name
@@ -422,6 +424,7 @@ export default function GalleryAdminPage() {
                 upsert: false,
                 cacheControl:
                   "31536000",
+                contentType: file.type,
               }
             );
 

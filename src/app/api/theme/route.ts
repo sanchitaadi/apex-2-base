@@ -40,9 +40,16 @@ export async function GET() {
       );
     }
 
-    return NextResponse.json({
-      theme: data,
-    });
+    return NextResponse.json(
+      {
+        theme: data,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+        },
+      }
+    );
   } catch (error) {
     console.error(
       "Theme API unexpected error:",

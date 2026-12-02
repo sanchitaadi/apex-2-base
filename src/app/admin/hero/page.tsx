@@ -139,11 +139,17 @@ export default function HeroAdminPage() {
     setMessage("");
 
     try {
+      const uploadTarget = await compressImage(file, {
+        maxWidth: 1920,
+        maxHeight: 1080,
+        targetMaxKB: 260,
+      });
+
       const extension =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
+        uploadTarget.name.split(".").pop()?.toLowerCase() || "jpg";
 
       const safeName =
-        file.name
+        uploadTarget.name
           .replace(/\.[^/.]+$/, "")
           .replace(/[^a-zA-Z0-9-_]/g, "-")
           .toLowerCase();
@@ -152,9 +158,10 @@ export default function HeroAdminPage() {
 
       const { error: uploadError } = await supabase.storage
         .from("hero")
-        .upload(filePath, file, {
+        .upload(filePath, uploadTarget, {
           upsert: false,
           cacheControl: "31536000",
+          contentType: uploadTarget.type,
         });
 
       if (uploadError) {

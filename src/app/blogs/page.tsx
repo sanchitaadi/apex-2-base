@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { resolveStorageUrl } from "@/lib/storage-url";
 import {
   CalendarDays,
   ChevronDown,
@@ -161,7 +162,7 @@ function getSafeImageUrl(url: string) {
     return `/api/image-proxy?url=${encodeURIComponent(url)}`;
   }
 
-  return url;
+  return resolveStorageUrl(url);
 }
 
 /* =========================================================
@@ -291,10 +292,7 @@ export default function BlogsPage() {
         setError("");
 
         const response = await fetch(
-          "/api/cms/blogs?status=published",
-          {
-            cache: "no-store",
-          }
+          "/api/cms/blogs?status=published"
         );
 
         const result = await response.json();

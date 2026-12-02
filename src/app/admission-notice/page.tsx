@@ -8,6 +8,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AdmissionNotice = {
   id: string;
@@ -246,8 +247,8 @@ function AdmissionNoticeCard({
   notice: AdmissionNotice;
   featured?: boolean;
 }) {
-  const pdfUrl = notice.notice_pdf_url?.trim() || "";
-  const imageUrl = notice.notice_image_url?.trim() || "";
+  const pdfUrl = resolveStorageUrl(notice.notice_pdf_url?.trim() || "");
+  const imageUrl = resolveStorageUrl(notice.notice_image_url?.trim() || "");
 
   return (
     <article

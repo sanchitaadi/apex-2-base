@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type SdgItem = {
   id: string;
@@ -193,8 +194,10 @@ export default function AdminSdgPage() {
       );
     }
 
+    const uploadTarget = await compressImage(file);
+
     const extension =
-      file.name
+      uploadTarget.name
         .split(".")
         .pop()
         ?.toLowerCase() || "jpg";
@@ -207,11 +210,12 @@ export default function AdminSdgPage() {
         .from(BUCKET)
         .upload(
           path,
-          file,
+          uploadTarget,
           {
             upsert: false,
+            cacheControl: "31536000",
             contentType:
-              file.type,
+              uploadTarget.type,
           }
         );
 

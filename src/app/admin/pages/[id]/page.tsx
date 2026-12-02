@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type Card = {
   id: string;
@@ -449,15 +450,17 @@ export default function PageEditor() {
     setUploadError("");
 
     try {
+      const uploadTarget = await compressImage(file);
+
       const extension =
-        file.name
+        uploadTarget.name
           .split(".")
           .pop()
           ?.toLowerCase() ||
         "jpg";
 
       const safeName =
-        file.name
+        uploadTarget.name
           .replace(
             /\.[^/.]+$/,
             ""
@@ -481,11 +484,12 @@ export default function PageEditor() {
           .from("gallery")
           .upload(
             filePath,
-            file,
+            uploadTarget,
             {
               upsert: false,
+              cacheControl: "31536000",
               contentType:
-                file.type,
+                uploadTarget.type,
             }
           );
 

@@ -153,14 +153,16 @@ export default function CampusAdminPage() {
         );
       }
 
+      const uploadTarget = await compressImage(file);
+
       const extension =
-        file.name
+        uploadTarget.name
           .split(".")
           .pop()
           ?.toLowerCase() || "jpg";
 
       const cleanName =
-        file.name
+        uploadTarget.name
           .replace(/\.[^/.]+$/, "")
           .replace(
             /[^a-zA-Z0-9-_]/g,
@@ -174,9 +176,10 @@ export default function CampusAdminPage() {
       const { error: uploadError } =
         await supabase.storage
           .from("campus")
-          .upload(path, file, {
+          .upload(path, uploadTarget, {
             upsert: false,
             cacheControl: "31536000",
+            contentType: uploadTarget.type,
           });
 
       if (uploadError) {

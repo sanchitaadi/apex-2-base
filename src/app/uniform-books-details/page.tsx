@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AcademicDocument = {
   id: string;
@@ -44,7 +45,7 @@ export default async function UniformBooksDetailsPage() {
   const documents = (data || []) as AcademicDocument[];
 
   const getUrl = (document: AcademicDocument) =>
-    document.document_url || document.external_url || "";
+    resolveStorageUrl(document.document_url || document.external_url || "");
 
   return (
     <main className="min-h-screen bg-[#F4F1EA] text-[#10203A]">

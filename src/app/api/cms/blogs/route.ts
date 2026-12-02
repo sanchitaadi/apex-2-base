@@ -49,9 +49,16 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({
-      blogs: data ?? [],
-    });
+    return NextResponse.json(
+      {
+        blogs: data ?? [],
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   } catch (error) {
     console.error("Blogs API error:", error);
 

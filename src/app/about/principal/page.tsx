@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type PrincipalPage = {
   id?: string;
@@ -323,9 +324,9 @@ export default async function PrincipalPage() {
 
               {principal.image_url ? (
                 <img
-                  src={
+                  src={resolveStorageUrl(
                     principal.image_url
-                  }
+                  )}
                   alt={personName}
                   className="
                     absolute

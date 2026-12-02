@@ -13,6 +13,7 @@ import {
 import { motion } from "framer-motion";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type Notice = {
   id: string;
@@ -450,9 +451,9 @@ export default function NoticesPage() {
 
                             {notice.document_url && (
                               <a
-                                href={
+                                href={resolveStorageUrl(
                                   notice.document_url
-                                }
+                                )}
                                 target="_blank"
                                 rel="noreferrer"
                                 className={`

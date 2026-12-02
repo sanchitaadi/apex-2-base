@@ -10,6 +10,7 @@ import {
   Upload,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type HeadMistressCMS = {
   id?: string;
@@ -379,17 +380,19 @@ export default function AdminHeadMistressPage() {
     setMessage("");
 
     try {
+      const uploadTarget = await compressImage(file);
       const extension =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
+        uploadTarget.name.split(".").pop()?.toLowerCase() || "jpg";
 
       const path =
         `head-mistress/head-mistress-${Date.now()}.${extension}`;
 
       const { error } = await supabase.storage
         .from("about-pages")
-        .upload(path, file, {
+        .upload(path, uploadTarget, {
+          cacheControl: "31536000",
           upsert: true,
-          contentType: file.type,
+          contentType: uploadTarget.type,
         });
 
       if (error) throw error;

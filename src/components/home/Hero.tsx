@@ -448,7 +448,6 @@ export default function Hero() {
             sizes="
               100vw
             "
-            quality={92}
             className="
               object-cover
               saturate-[0.92]

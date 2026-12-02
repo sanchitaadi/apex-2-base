@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type GalleryImage = {
   url: string;
@@ -284,7 +285,8 @@ export default function KaushalBodhPage() {
                             }
                           >
                             <img
-                              src={image.url}
+                              src={resolveStorageUrl(image.url)}
+                              loading="lazy"
                               alt={
                                 image.caption ||
                                 `${item.title} photo ${index + 1}`
@@ -356,7 +358,7 @@ export default function KaushalBodhPage() {
           {/* IMAGE */}
           <div className="flex max-h-[90vh] max-w-[90vw] flex-col items-center">
             <img
-              src={lightboxImages[lightboxIndex].url}
+              src={resolveStorageUrl(lightboxImages[lightboxIndex].url)}
               alt={
                 lightboxImages[lightboxIndex].caption ||
                 `Gallery image ${lightboxIndex + 1}`

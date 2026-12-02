@@ -12,6 +12,7 @@ import {
 import { motion } from "framer-motion";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type Notice = {
   id: string;
@@ -554,8 +555,9 @@ export default function NewsEvents() {
                     {featured.image_url && (
                       <div className="mt-8 overflow-hidden rounded-[1.5rem] border border-[#102A56]/10">
                         <img
-                          src={featured.image_url}
+                          src={resolveStorageUrl(featured.image_url)}
                           alt={featured.title}
+                          loading="lazy"
                           className="h-64 w-full object-cover md:h-80"
                         />
                       </div>
@@ -628,7 +630,7 @@ export default function NewsEvents() {
                       </a>
                     ) : featured.document_url ? (
                       <a
-                        href={featured.document_url}
+                        href={resolveStorageUrl(featured.document_url)}
                         target="_blank"
                         rel="noreferrer"
                         className="
@@ -759,8 +761,9 @@ export default function NewsEvents() {
                         {notice.image_url && (
                           <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">
                             <img
-                              src={notice.image_url}
+                              src={resolveStorageUrl(notice.image_url)}
                               alt={notice.title}
+                              loading="lazy"
                               className="h-full w-full object-cover"
                             />
                           </div>

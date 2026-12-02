@@ -2068,9 +2068,11 @@ export default function AdminAcademicsPage() {
 
     try {
 
+      const uploadTarget = await compressImage(file);
+
       const extension =
 
-        file.name
+        uploadTarget.name
 
           .split(".")
 
@@ -2104,15 +2106,17 @@ export default function AdminAcademicsPage() {
 
           path,
 
-          file,
+          uploadTarget,
 
           {
+
+            cacheControl: "31536000",
 
             upsert: true,
 
             contentType:
 
-              file.type,
+              uploadTarget.type,
 
           }
 

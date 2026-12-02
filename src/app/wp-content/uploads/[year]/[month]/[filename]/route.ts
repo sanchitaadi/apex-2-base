@@ -2,7 +2,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BUCKET = "academic-resources";
@@ -149,9 +148,7 @@ export async function GET(
       });
     }
 
-    const pdfResponse = await fetch(parsedStorageUrl.toString(), {
-      next: { revalidate: 604800 },
-    });
+    const pdfResponse = await fetch(parsedStorageUrl.toString());
 
     if (!pdfResponse.ok) {
       console.error(
@@ -177,14 +174,22 @@ export async function GET(
       });
     }
 
-    return new NextResponse(await pdfResponse.arrayBuffer(), {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${filename.replace(/["\\]/g, "_")}"`,
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+      "CDN-Cache-Control": "public, max-age=31536000",
+      "Vercel-CDN-Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff",
+    };
+    const contentLength = pdfResponse.headers.get("content-length");
+    if (contentLength) {
+      headers["Content-Length"] = contentLength;
+    }
+
+    return new NextResponse(pdfResponse.body, {
       status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${filename.replace(/["\\]/g, "_")}"`,
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-      },
+      headers,
     });
   } catch (error) {
     console.error("Legacy PDF route error:", error);

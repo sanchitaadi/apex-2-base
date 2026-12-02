@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type SdgItem = {
   id: string;
@@ -205,8 +206,9 @@ export default function SdgPage() {
                     <div className="aspect-[16/10] overflow-hidden bg-[#eeeae1]">
 
                       <img
-                        src={item.image_url}
+                        src={resolveStorageUrl(item.image_url)}
                         alt={item.title}
+                        loading="lazy"
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
 
@@ -363,7 +365,7 @@ export default function SdgPage() {
               <div className="max-h-[460px] overflow-hidden bg-[#eeeae1]">
 
                 <img
-                  src={selected.image_url}
+                  src={resolveStorageUrl(selected.image_url)}
                   alt={selected.title}
                   className="max-h-[460px] w-full object-contain"
                 />

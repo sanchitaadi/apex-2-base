@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type RegistrationSettings = {
   id: string;
@@ -210,8 +211,12 @@ export default function OnlineRegistrationPage() {
     applicationId: string,
     folder: string
   ) {
+    const uploadTarget = file.type.startsWith("image/")
+      ? await compressImage(file, { maxWidth: 1440, maxHeight: 1440, targetMaxKB: 220 })
+      : file;
+
     const safeName =
-      file.name
+      uploadTarget.name
         .replace(
           /[^a-zA-Z0-9._-]/g,
           "-"
@@ -229,10 +234,11 @@ export default function OnlineRegistrationPage() {
       )
       .upload(
         path,
-        file,
+        uploadTarget,
         {
           upsert: false,
           cacheControl: "31536000",
+          contentType: uploadTarget.type,
         }
       );
 

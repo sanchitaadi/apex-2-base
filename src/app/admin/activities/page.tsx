@@ -212,13 +212,15 @@ export default function AdminActivitiesPage() {
     setUploadingImage(true);
 
     try {
-      const path = makeStoragePath(file);
+      const uploadTarget = await compressImage(file);
+      const path = makeStoragePath(uploadTarget);
 
       const { error } = await supabase.storage
         .from(BUCKET)
-        .upload(path, file, {
+        .upload(path, uploadTarget, {
           cacheControl: "31536000",
           upsert: false,
+          contentType: uploadTarget.type,
         });
 
       if (error) {

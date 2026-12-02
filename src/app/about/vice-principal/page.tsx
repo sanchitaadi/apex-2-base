@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AcademicHead = {
   id: string;
@@ -283,7 +284,7 @@ export default async function AcademicHeadPage() {
 
               {academicHead.image_url ? (
                 <img
-                  src={academicHead.image_url}
+                  src={resolveStorageUrl(academicHead.image_url)}
                   alt={personName}
                   className="absolute inset-0 h-full w-full object-cover object-center"
                 />

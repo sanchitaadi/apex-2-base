@@ -410,14 +410,16 @@ export default function AdminBlogsPage() {
     setMessage("");
 
     try {
+      const uploadTarget = await compressImage(file);
+
       const extension =
-        file.name
+        uploadTarget.name
           .split(".")
           .pop()
           ?.toLowerCase() || "jpg";
 
       const filename = slugify(
-        file.name.replace(/\.[^.]+$/, "")
+        uploadTarget.name.replace(/\.[^.]+$/, "")
       );
 
       const path =
@@ -427,9 +429,10 @@ export default function AdminBlogsPage() {
         error: uploadError,
       } = await supabase.storage
         .from("apex-blogs")
-        .upload(path, file, {
+        .upload(path, uploadTarget, {
+          cacheControl: "31536000",
           upsert: false,
-          contentType: file.type,
+          contentType: uploadTarget.type,
         });
 
       if (uploadError) {
@@ -484,14 +487,16 @@ export default function AdminBlogsPage() {
     try {
       const newImages: BlogImage[] = [];
 
-      for (const file of Array.from(files)) {
-        if (!file.type.startsWith("image/")) {
+      for (const rawFile of Array.from(files)) {
+        if (!rawFile.type.startsWith("image/")) {
           continue;
         }
 
-        if (file.size > 20 * 1024 * 1024) {
+        if (rawFile.size > 20 * 1024 * 1024) {
           continue;
         }
+
+        const file = await compressImage(rawFile);
 
         const extension =
           file.name
@@ -513,6 +518,7 @@ export default function AdminBlogsPage() {
         } = await supabase.storage
           .from("apex-blogs")
           .upload(path, file, {
+            cacheControl: "31536000",
             upsert: false,
             contentType: file.type,
           });

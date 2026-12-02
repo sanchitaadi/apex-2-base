@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type CoordinatorPage = {
   id?: string;
@@ -263,7 +264,7 @@ export default function AdminHeadAcademicCoordinatorPage() {
   const uploadImage = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
+    let file = event.target.files?.[0];
 
     if (!file) return;
 
@@ -281,6 +282,7 @@ export default function AdminHeadAcademicCoordinatorPage() {
     setMessage("");
 
     try {
+      file = await compressImage(file);
       const extension =
         file.name.split(".").pop()?.toLowerCase() || "jpg";
 
@@ -292,6 +294,7 @@ export default function AdminHeadAcademicCoordinatorPage() {
           .from("about")
           .upload(path, file, {
             cacheControl: "31536000",
+            contentType: file.type,
             upsert: false,
           });
 

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type CEOPage = {
   id?: string;
@@ -367,7 +368,7 @@ export default async function CEOPage() {
 
               {ceo.image_url ? (
                 <img
-                  src={ceo.image_url}
+                  src={resolveStorageUrl(ceo.image_url)}
                   alt={personName}
                   className="
                     absolute

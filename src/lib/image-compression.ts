@@ -1,7 +1,7 @@
 /**
  * Compresses and resizes an image file in the browser before uploading.
- * Reduces 5MB–12MB phone/camera photos down to ~150KB–300KB WebP/JPEG.
- * This prevents Supabase storage bandwidth caps from ever filling up.
+ * Converts heavy camera photos (3MB-12MB) into lightweight ~40KB-180KB WebP files
+ * so both Supabase storage/egress and Vercel bandwidth stay minimal.
  */
 export async function compressImage(
   file: File,
@@ -10,30 +10,41 @@ export async function compressImage(
     maxHeight?: number;
     quality?: number;
     mimeType?: string;
+    targetMaxKB?: number;
   } = {}
 ): Promise<File> {
-  // If not an image or is SVG, don't touch it
-  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+  // Never alter non-images or vector SVGs / animated GIFs
+  if (
+    !file.type.startsWith("image/") ||
+    file.type === "image/svg+xml" ||
+    file.type === "image/gif"
+  ) {
     return file;
   }
 
-  const maxWidth = options.maxWidth || 1920;
-  const maxHeight = options.maxHeight || 1920;
-  const quality = options.quality || 0.82;
-  const outputMime = options.mimeType || 'image/webp';
+  const maxWidth = options.maxWidth ?? 1440;
+  const maxHeight = options.maxHeight ?? 1440;
+  const quality = options.quality ?? 0.72;
+  const outputMime = options.mimeType ?? "image/webp";
+  const targetMaxBytes = (options.targetMaxKB ?? 180) * 1024;
+
+  const encodeCanvas = (
+    canvas: HTMLCanvasElement,
+    mime: string,
+    q: number
+  ): Promise<Blob | null> =>
+    new Promise((res) => {
+      canvas.toBlob((b) => res(b), mime, q);
+    });
 
   return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target?.result as string;
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
 
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
+    img.onload = async () => {
+      try {
+        let { width, height } = img;
 
-        // Calculate aspect-ratio preserving dimensions
         if (width > height) {
           if (width > maxWidth) {
             height = Math.round((height * maxWidth) / width);
@@ -46,41 +57,64 @@ export async function compressImage(
           }
         }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
 
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext("2d");
         if (!ctx) {
-          return resolve(file); // fallback to original
+          URL.revokeObjectURL(objectUrl);
+          return resolve(file);
         }
 
-        ctx.drawImage(img, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        canvas.toBlob(
-          (blob) => {
-            if (!blob || blob.size >= file.size) {
-              // If compression didn't help (e.g. already small), use original
-              return resolve(file);
-            }
+        let usedMime = outputMime;
+        let blob = await encodeCanvas(canvas, usedMime, quality);
 
-            const cleanName = file.name.replace(/\.[^/.]+$/, '');
-            const ext = outputMime === 'image/webp' ? 'webp' : 'jpg';
-            const compressedFile = new File([blob], `${cleanName}.${ext}`, {
-              type: outputMime,
-              lastModified: Date.now(),
-            });
+        // Fallback to JPEG if browser cannot encode requested format
+        if (!blob || (usedMime === "image/webp" && blob.type !== "image/webp")) {
+          usedMime = "image/jpeg";
+          blob = await encodeCanvas(canvas, usedMime, quality);
+        }
 
-            resolve(compressedFile);
-          },
-          outputMime,
-          quality
-        );
-      };
+        // Second lighter pass if image still exceeds target budget
+        if (blob && blob.size > targetMaxBytes && quality > 0.56) {
+          const secondPass = await encodeCanvas(
+            canvas,
+            usedMime,
+            Math.max(0.54, Number((quality - 0.14).toFixed(2)))
+          );
+          if (secondPass && secondPass.size < blob.size) {
+            blob = secondPass;
+          }
+        }
 
-      img.onerror = () => resolve(file);
+        URL.revokeObjectURL(objectUrl);
+
+        if (!blob || blob.size >= file.size) {
+          return resolve(file);
+        }
+
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        const ext = usedMime === "image/webp" ? "webp" : "jpg";
+        const compressedFile = new File([blob], `${cleanName}.${ext}`, {
+          type: usedMime,
+          lastModified: Date.now(),
+        });
+
+        resolve(compressedFile);
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
     };
 
-    reader.onerror = () => resolve(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
   });
 }

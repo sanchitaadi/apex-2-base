@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type PrincipalCMS = {
   id?: string;
@@ -383,8 +384,9 @@ export default function PrincipalAdminPage() {
     setUploading(true);
 
     try {
+      const compressedFile = await compressImage(file);
       const extension =
-        file.name
+        compressedFile.name
           .split(".")
           .pop()
           ?.toLowerCase() ||
@@ -398,11 +400,12 @@ export default function PrincipalAdminPage() {
           .from("about")
           .upload(
             path,
-            file,
+            compressedFile,
             {
+              cacheControl: "31536000",
               upsert: true,
               contentType:
-                file.type,
+                compressedFile.type,
             }
           );
 

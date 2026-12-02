@@ -14,6 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/browser';
+import { compressImage } from '@/lib/image-compression';
 
 type Config = {
   table: string;
@@ -417,15 +418,17 @@ export default function AdminMediaManagerPage() {
     setMessage('');
 
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const uploadTarget = await compressImage(file);
+      const extension = uploadTarget.name.split('.').pop()?.toLowerCase() || 'jpg';
       const safeTable = item.table.replace(/[^a-z0-9_-]/gi, '-');
       const safeRow = item.rowId.replace(/[^a-z0-9_-]/gi, '-');
       const safeField = item.field.replace(/[^a-z0-9_-]/gi, '-');
       const path = `media-manager/${safeTable}/${safeRow}-${safeField}-${Date.now()}.${extension}`;
 
-      const { error: uploadError } = await supabase.storage.from(item.bucket).upload(path, file, {
+      const { error: uploadError } = await supabase.storage.from(item.bucket).upload(path, uploadTarget, {
         upsert: true,
-        contentType: file.type,
+        cacheControl: '31536000',
+        contentType: uploadTarget.type,
       });
       if (uploadError) throw uploadError;
 

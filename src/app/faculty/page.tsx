@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type FacultyMember = {
   id: string;
@@ -139,8 +140,9 @@ export default async function FacultyPage() {
                 <div className="relative aspect-[4/4.6] overflow-hidden bg-[#E8E1D5]">
                   {member.image_url ? (
                     <img
-                      src={member.image_url}
+                      src={resolveStorageUrl(member.image_url)}
                       alt={member.name}
+                      loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (

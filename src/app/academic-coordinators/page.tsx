@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { resolveStorageUrl } from "@/lib/storage-url";
 
 type AcademicCoordinator = {
   id: string;
@@ -158,9 +159,10 @@ export default async function AcademicCoordinatorsPage() {
 
                     {coordinator.image_url ? (
                       <img
-                        src={
+                        src={resolveStorageUrl(
                           coordinator.image_url
-                        }
+                        )}
+                        loading="lazy"
                         alt={
                           coordinator.coordinator_name
                         }

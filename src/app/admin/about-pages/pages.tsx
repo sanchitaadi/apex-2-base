@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase/browser";
+import { compressImage } from "@/lib/image-compression";
 
 type AboutPage = {
   id: string;
@@ -142,14 +143,15 @@ export default function AboutPagesAdmin() {
     setMessage("");
 
     try {
+      const compressedFile = await compressImage(file);
       const extension =
-        file.name
+        compressedFile.name
           .split(".")
           .pop()
           ?.toLowerCase() || "jpg";
 
       const cleanName =
-        file.name
+        compressedFile.name
           .replace(/\.[^/.]+$/, "")
           .replace(
             /[^a-zA-Z0-9-_]/g,
@@ -163,8 +165,9 @@ export default function AboutPagesAdmin() {
       const { error: uploadError } =
         await supabase.storage
           .from("about-pages")
-          .upload(path, file, {
+          .upload(path, compressedFile, {
             upsert: false,
+            contentType: compressedFile.type,
             cacheControl: "31536000",
           });
 
