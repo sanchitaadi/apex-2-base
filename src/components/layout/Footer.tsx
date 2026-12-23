@@ -22,15 +22,26 @@ import { resolveStorageUrl } from "@/lib/storage-url";
 
 export default function Footer() {
   const pathname = usePathname();
+  const isDemoRoute =
+    pathname === "/demo" || pathname.startsWith("/demo/");
 
-  if (pathname === "/demo" || pathname.startsWith("/demo/")) {
-    return null;
-  }
+  const COPYRIGHT_START_YEAR = 2017;
+  const [currentYear, setCurrentYear] = useState<number>(() =>
+    Math.max(COPYRIGHT_START_YEAR, new Date().getFullYear())
+  );
 
   const [siteSettings, setSiteSettings] =
     useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
   useEffect(() => {
+    const year = new Date().getFullYear();
+    if (year >= COPYRIGHT_START_YEAR) {
+      setCurrentYear(year);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isDemoRoute) return;
     let active = true;
 
     async function loadSettings() {
@@ -56,7 +67,16 @@ export default function Footer() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isDemoRoute]);
+
+  if (isDemoRoute) {
+    return null;
+  }
+
+  const copyrightYears =
+    currentYear > COPYRIGHT_START_YEAR
+      ? `${COPYRIGHT_START_YEAR} - ${currentYear}`
+      : `${COPYRIGHT_START_YEAR}`;
 
   const footerGroups = [
     {
@@ -479,9 +499,9 @@ export default function Footer() {
               text-[9px]
               uppercase
               tracking-[0.16em]
-              md:flex-row
-              md:items-center
-              md:justify-between
+              xl:flex-row
+              xl:items-center
+              xl:justify-between
             "
             style={{
               color:
@@ -491,9 +511,36 @@ export default function Footer() {
 
             {/* COPYRIGHT */}
 
-            <div>
-              © {new Date().getFullYear()}{" "}
-              {siteSettings.school_name}
+            <div
+              className="normal-case text-[11px] leading-relaxed tracking-[0.03em]"
+              style={{
+                color:
+                  "color-mix(in srgb, var(--cms-white) 62%, transparent)",
+              }}
+            >
+              Copyright © <span suppressHydrationWarning>{copyrightYears}</span>{" "}
+              {siteSettings.school_name || "Apex Public School"} | Developed By{" "}
+              <a
+                href="https://bashank.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline underline-offset-4 transition-colors"
+                style={{
+                  color:
+                    "color-mix(in srgb, var(--cms-white) 85%, transparent)",
+                  transform: "none",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = "var(--cms-white)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color =
+                    "color-mix(in srgb, var(--cms-white) 85%, transparent)";
+                }}
+              >
+                Bashank InfoTech
+              </a>{" "}
+              | All rights reserved.
             </div>
 
             {/* LINKS */}
